@@ -554,7 +554,7 @@ td.r, th.r { text-align: right; }
     if (e.status === 401) return 'token inválido ou expirado';
     if (e.status === 403) return /rate limit/i.test(e.message) ? 'limite de acessos do GitHub, aguarde um pouco' : 'sem permissão no repositório';
     if (e.status === 404) return 'repositório ou arquivo não encontrado';
-    if (e.status === 409 || e.status === 422) return 'conflito de gravação';
+    if (e.status === 409 || e.status === 422) return 'conflito de gravação' + (e.message && !/conflito/.test(e.message) ? ': ' + e.message : '');
     return e.message || 'erro';
   }
 
@@ -605,6 +605,28 @@ td.r, th.r { text-align: right; }
     const r = await req('DELETE', urlConteudo(path), { body: JSON.stringify({ message: 'remove arquivo', sha }), headers: { 'Content-Type': 'application/json' } });
     invalidar(path);
     if (!r.ok && r.status !== 404) throw await ghErrResp(r);
+  }
+  // Arquivos grandes (vídeos): envio pela API Git (blob + commit), mais estável que a de conteúdo.
+  async function gj(metodo, caminho, corpo) {
+    const r = await req(metodo, `${API}/repos/${repo}${caminho ? '/' + caminho : ''}`, corpo ? { body: JSON.stringify(corpo), headers: { 'Content-Type': 'application/json' } } : {});
+    if (!r.ok) throw await ghErrResp(r);
+    return r.json();
+  }
+  async function putMidia(path, b64, aoProgresso) {
+    const info = await gj('GET', '');
+    const ramo = info.default_branch || 'main';
+    aoProgresso && aoProgresso('enviando o arquivo');
+    const blob = await gj('POST', 'git/blobs', { content: b64, encoding: 'base64' });
+    aoProgresso && aoProgresso('registrando');
+    for (let tent = 0; tent < 8; tent++) {
+      const ref = await gj('GET', 'git/ref/heads/' + encodeURIComponent(ramo));
+      const pai = await gj('GET', 'git/commits/' + ref.object.sha);
+      const arv = await gj('POST', 'git/trees', { base_tree: pai.tree.sha, tree: [{ path, mode: '100644', type: 'blob', sha: blob.sha }] });
+      const com = await gj('POST', 'git/commits', { message: 'adiciona mídia', tree: arv.sha, parents: [ref.object.sha] });
+      try { await gj('PATCH', 'git/refs/heads/' + encodeURIComponent(ramo), { sha: com.sha }); invalidar(path); return blob.sha; }
+      catch (e) { if (e.status === 422 || e.status === 409) { await sleep(400 + Math.random() * 600); continue; } throw e; }
+    }
+    throw ghErr('o repositório estava ocupado; tente de novo', 409);
   }
   async function lerJSONgh(path) { const g = await ghGet(path); return g.existe && g.texto ? JSON.parse(g.texto) : null; }
 
@@ -992,7 +1014,7 @@ td.r, th.r { text-align: right; }
       if (midia.some(m => m.nome === nome)) { setMsg(msg, `${nome} já foi enviado.`, ''); continue; }
       setMsg(msg, `Enviando ${nome} (${(f.size / 1048576).toFixed(0)} MB)… arquivos grandes podem levar alguns minutos; não feche a página.`, '');
       try {
-        await putBody('midia/' + nome, { message: 'adiciona mídia', content: await arquivoB64(f) });
+        await putMidia('midia/' + nome, await arquivoB64(f), et => setMsg(msg, `${nome}: ${et}… não feche a página.`, ''));
         setMsg(msg, `${nome} adicionado. A TV passa a exibir em instantes.`, 'ok');
       } catch (e) {
         setMsg(msg, `Não foi possível enviar ${nome} (${erroTxt(e)}).`, 'erro');
