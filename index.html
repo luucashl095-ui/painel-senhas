@@ -612,30 +612,46 @@ td.r, th.r { text-align: right; }
     if (!r.ok) throw await ghErrResp(r);
     return r.json();
   }
-  async function putMidia(path, b64, aoProgresso) {
+  // Grava várias entradas (criar ou apagar) num único commit; tenta de novo se outro aparelho gravou antes.
+  async function commitArvore(entradas, mensagem) {
     const info = await gj('GET', '');
-    const ramo = info.default_branch || 'main';
-    aoProgresso && aoProgresso('enviando o arquivo');
-    const blob = await gj('POST', 'git/blobs', { content: b64, encoding: 'base64' });
-    aoProgresso && aoProgresso('registrando');
+    const ramo = encodeURIComponent(info.default_branch || 'main');
     for (let tent = 0; tent < 8; tent++) {
-      const ref = await gj('GET', 'git/ref/heads/' + encodeURIComponent(ramo));
+      const ref = await gj('GET', 'git/ref/heads/' + ramo);
       const pai = await gj('GET', 'git/commits/' + ref.object.sha);
-      const arv = await gj('POST', 'git/trees', { base_tree: pai.tree.sha, tree: [{ path, mode: '100644', type: 'blob', sha: blob.sha }] });
-      const com = await gj('POST', 'git/commits', { message: 'adiciona mídia', tree: arv.sha, parents: [ref.object.sha] });
-      try { await gj('PATCH', 'git/refs/heads/' + encodeURIComponent(ramo), { sha: com.sha }); invalidar(path); return blob.sha; }
+      const arv = await gj('POST', 'git/trees', { base_tree: pai.tree.sha, tree: entradas.map(e => ({ path: e.path, mode: '100644', type: 'blob', sha: e.sha })) });
+      const com = await gj('POST', 'git/commits', { message: mensagem, tree: arv.sha, parents: [ref.object.sha] });
+      try { await gj('PATCH', 'git/refs/heads/' + ramo, { sha: com.sha }); entradas.forEach(e => invalidar(e.path)); return; }
       catch (e) { if (e.status === 422 || e.status === 409) { await sleep(400 + Math.random() * 600); continue; } throw e; }
     }
     throw ghErr('o repositório estava ocupado; tente de novo', 409);
+  }
+  // Vídeos grandes são divididos em partes de até 12 MB (o GitHub recusa blocos muito grandes).
+  const PARTE = 12 * 1024 * 1024;
+  async function putMidia(nome, f, aoProgresso) {
+    const n = Math.max(1, Math.ceil(f.size / PARTE));
+    const entradas = [];
+    for (let k = 0; k < n; k++) {
+      aoProgresso && aoProgresso(n > 1 ? `enviando parte ${k + 1} de ${n}` : 'enviando o arquivo');
+      const b64 = await arquivoB64(f.slice(k * PARTE, Math.min(f.size, (k + 1) * PARTE)));
+      const blob = await gj('POST', 'git/blobs', { content: b64, encoding: 'base64' });
+      entradas.push({ path: 'midia/' + (n > 1 ? `${nome}.parte${String(k + 1).padStart(3, '0')}` : nome), sha: blob.sha });
+    }
+    aoProgresso && aoProgresso('registrando');
+    await commitArvore(entradas, 'adiciona mídia');
   }
   async function lerJSONgh(path) { const g = await ghGet(path); return g.existe && g.texto ? JSON.parse(g.texto) : null; }
 
   async function urlMidia(m) {
     const k = m.nome + ':' + m.sha;
     if (cacheMidia.has(k)) return cacheMidia.get(k);
-    const r = await req('GET', urlConteudo('midia/' + m.nome), { headers: { Accept: 'application/vnd.github.raw+json' } });
-    if (!r.ok) throw await ghErrResp(r);
-    const u = URL.createObjectURL(new Blob([await r.blob()], { type: mimeDe(m.nome) }));
+    const pedacos = [];
+    for (const arq of (m.partes || [m.nome])) {
+      const r = await req('GET', urlConteudo('midia/' + arq), { headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (!r.ok) throw await ghErrResp(r);
+      pedacos.push(await r.blob());
+    }
+    const u = URL.createObjectURL(new Blob(pedacos, { type: mimeDe(m.nome) }));
     cacheMidia.set(k, u);
     return u;
   }
@@ -884,11 +900,18 @@ td.r, th.r { text-align: right; }
 
   async function listarMidia() {
     const itens = await ghList('midia');
-    const out = [];
+    const out = [], grupos = new Map();
     for (const f of itens) {
       if (f.type !== 'file') continue;
+      const pm = /^(.*)\.parte(\d{3})$/.exec(f.name);
+      if (pm) { if (!grupos.has(pm[1])) grupos.set(pm[1], []); grupos.get(pm[1]).push(f); continue; }
       if (EXT_VID.test(f.name)) out.push({ nome: f.name, tipo: 'video', sha: f.sha });
       else if (EXT_IMG.test(f.name)) out.push({ nome: f.name, tipo: 'imagem', sha: f.sha });
+    }
+    for (const [nome, ps] of grupos) {
+      ps.sort((a, b) => a.name.localeCompare(b.name));
+      const tipo = EXT_VID.test(nome) ? 'video' : EXT_IMG.test(nome) ? 'imagem' : null;
+      if (tipo) out.push({ nome, tipo, sha: ps.map(p => p.sha).join('.'), partes: ps.map(p => p.name) });
     }
     out.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
     const chave = out.map(m => m.nome + ':' + m.sha).join('|');
@@ -1014,7 +1037,7 @@ td.r, th.r { text-align: right; }
       if (midia.some(m => m.nome === nome)) { setMsg(msg, `${nome} já foi enviado.`, ''); continue; }
       setMsg(msg, `Enviando ${nome} (${(f.size / 1048576).toFixed(0)} MB)… arquivos grandes podem levar alguns minutos; não feche a página.`, '');
       try {
-        await putMidia('midia/' + nome, await arquivoB64(f), et => setMsg(msg, `${nome}: ${et}… não feche a página.`, ''));
+        await putMidia(nome, f, et => setMsg(msg, `${nome}: ${et}… não feche a página.`, ''));
         setMsg(msg, `${nome} adicionado. A TV passa a exibir em instantes.`, 'ok');
       } catch (e) {
         setMsg(msg, `Não foi possível enviar ${nome} (${erroTxt(e)}).`, 'erro');
@@ -1032,7 +1055,8 @@ td.r, th.r { text-align: right; }
     const m = midia[Number(b.dataset.i)]; if (!m) return;
     const msg = $('#m-msg');
     try {
-      await ghDel('midia/' + m.nome, m.sha);
+      if (m.partes) await commitArvore(m.partes.map(p => ({ path: 'midia/' + p, sha: null })), 'remove mídia');
+      else await ghDel('midia/' + m.nome, m.sha);
       setMsg(msg, `${m.nome} removido.`, '');
     } catch (e) {
       setMsg(msg, `Não foi possível remover ${m.nome} (${erroTxt(e)}).`, 'erro');
