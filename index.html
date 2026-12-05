@@ -210,6 +210,22 @@ textarea { resize: vertical; width: 100%; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .vac-aviso { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-weight: 500; margin-bottom: 12px; }
 
+/* base de colaboradores */
+.achado { display: flex; align-items: center; gap: 10px; background: var(--ok-bg); color: var(--ink); border-radius: 8px; padding: 9px 12px; font-size: .92rem; }
+.achado b { font-weight: 600; }
+.achado small { color: var(--muted); display: block; }
+.achado.nao { background: var(--warn-bg); color: var(--warn); }
+.achado i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: #fff; font-style: normal; font-weight: 700; display: grid; place-items: center; font-size: .8rem; }
+.achado.nao i { background: var(--warn); }
+.perfil { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px 32px; }
+.pf h3 { font-size: .86rem; font-weight: 600; margin-bottom: 8px; color: var(--ink-2); }
+.pf-l { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 4.6em; gap: 10px; align-items: center; font-size: .84rem; padding: 3px 0; }
+.pf-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-l i { display: block; height: 10px; border-radius: 3px; background: var(--vivo); min-width: 2px; }
+.pf-l.sem i { background: var(--line-2); }
+.pf-l b { font-weight: 600; text-align: right; white-space: nowrap; }
+.pf-l b small { color: var(--muted); font-weight: 400; }
+
 /* configurar */
 .conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 20px; align-items: start; }
 .campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -389,12 +405,13 @@ td.r, th.r { text-align: right; }
     <div class="rec">
       <section class="col">
         <form id="f-cad" class="cartao" autocomplete="off">
-          <h2>Nova chegada</h2>
-          <label for="nome">Nome e sobrenome</label>
+          <h2>Nova chegada <span class="cont" id="base-cad"></span></h2>
+          <label for="nome" id="nome-rot">Nome e sobrenome</label>
           <div class="linha">
             <input type="text" id="nome" maxlength="60" placeholder="Ex.: Maria Souza" required>
             <button class="btn prim" type="submit" id="b-cad">Gerar senha</button>
           </div>
+          <div class="achado" id="cad-achado" hidden></div>
           <p class="dica" id="cad-msg">A senha segue a ordem de chegada e recomeça em 001 a cada dia.</p>
         </form>
 
@@ -557,6 +574,10 @@ td.r, th.r { text-align: right; }
         <div class="grafico" id="r-graf"><p class="nota">Sem dados no período.</p></div>
       </div>
       <div class="cartao">
+        <h2>Perfil dos atendidos <span class="cont" id="r-perfil-n"></span></h2>
+        <div class="perfil" id="r-perfil"></div>
+      </div>
+      <div class="cartao">
         <h2>Por vacinadora</h2>
         <div class="tabela" id="r-vacs"></div>
       </div>
@@ -580,6 +601,18 @@ td.r, th.r { text-align: right; }
           <p class="nota">Repositório de dados: <b id="cfg-pasta">nenhum</b></p>
           <p class="nota">Nele ficam <code>dias</code> (um arquivo por dia), <code>midia</code> (vídeos e cartazes) e <code>config.json</code>. Todos os aparelhos precisam usar o mesmo repositório.</p>
           <div class="acoes"><button class="btn" id="b-trocar" type="button">Trocar conexão</button></div>
+        </section>
+
+        <section class="cartao" id="cfg-base">
+          <h2>Base de colaboradores</h2>
+          <p class="nota">Carregue o plano de ocupação (Excel ou CSV). Na recepção, basta digitar a matrícula para aparecer o nome. Do arquivo ficam só matrícula, nome, gênero, nascimento, admissão, VP, diretoria e gerência. CPF, e-mail e as outras colunas são descartados.</p>
+          <p class="nota" id="base-st">Nenhuma base carregada.</p>
+          <div class="arquivo">
+            <label for="f-base">Arquivo do plano de ocupação</label>
+            <input type="file" id="f-base" accept=".xlsx,.xls,.xlsb,.xlsm,.csv">
+          </div>
+          <p class="dica" id="base-msg"></p>
+          <div class="acoes"><button class="btn fant" id="b-base-rem" type="button" hidden>Remover base</button></div>
         </section>
 
         <section class="cartao" id="cfg-tv">
@@ -1027,9 +1060,9 @@ td.r, th.r { text-align: right; }
   const abertoDe = (lista, g) => g == null ? null : lista.find(x => x.status === 'chamado' && x.guiche === g) || null;
 
   const ops = {
-    cadastrar: nome => mutar(d => {
+    cadastrar: (nome, extra) => mutar(d => {
       d.ultimo = (d.ultimo || 0) + 1;
-      d.senhas.push({ n: d.ultimo, nome, chegada: Date.now(), chamada: null, status: 'aguardando', chamadas: 0 });
+      d.senhas.push({ n: d.ultimo, nome, chegada: Date.now(), chamada: null, status: 'aguardando', chamadas: 0, ...(extra || {}) });
       return d.ultimo;
     }),
     // Chamada atômica: lê a versão mais nova da fila; se outro aparelho gravou antes, refaz com a fila atualizada.
@@ -1350,7 +1383,7 @@ td.r, th.r { text-align: right; }
       const atdTxt = s.status === 'atendido' && s.fim ? ` · atendimento ${fmtDur(s.fim - s.chamada)}` : s.status === 'chamado' ? ` · em atendimento há ${fmtDur(agora - s.chamada)}` : '';
       const quem = s.guiche ? ` · Guichê ${esc(s.guiche)}${s.vacinadora ? ' · ' + esc(s.vacinadora) : ''}` : '';
       return `<li class="item"><span class="sen">${pad3(s.n)}</span>
-        <span class="info"><b>${esc(s.nome)}</b><small>Chegou ${fmtHora(s.chegada)} · esperou ${fmtDur(s.chamada - s.chegada)}${atdTxt}${quem}</small></span>
+        <span class="info"><b>${esc(s.nome)}</b><small>${s.mat ? `Mat. ${esc(s.mat)} · ` : ''}Chegou ${fmtHora(s.chegada)} · esperou ${fmtDur(s.chamada - s.chegada)}${atdTxt}${quem}</small></span>
         ${pill}<span class="mini">${bt}</span></li>`;
     }).join('') : (off ? '' : `<li class="vazio">Ninguém foi chamado ainda hoje.</li>`);
 
@@ -1396,6 +1429,7 @@ td.r, th.r { text-align: right; }
     ].map(([k, v, c, sub, cs]) => `<div class="kpi ${c}"><span>${k}</span><b>${v}</b><em class="${cs}">${sub}</em></div>`).join('');
     renderFluxo();
     carregarHist();
+    carregarBase();
   }
 
   // Fluxo de chegadas por hora: hoje x média dos dias anteriores
@@ -1455,16 +1489,255 @@ td.r, th.r { text-align: right; }
   $('#f-cad').addEventListener('submit', async ev => {
     ev.preventDefault();
     const inp = $('#nome');
-    const nome = nomeBonito(inp.value);
     const msg = $('#cad-msg');
-    if (nome.split(' ').length < 2) { setMsg(msg, 'Digite nome e sobrenome.', 'erro'); inp.focus(); return; }
-    const n = await acao(() => ops.cadastrar(nome), msg);
+    const txt = inp.value.trim();
+    let nome, extra = null;
+    if (pareceMatricula(txt)) {
+      if (!base) { setMsg(msg, baseCarregando ? 'Carregando a base de colaboradores… tente em instantes.' : 'Não há base de colaboradores carregada. Digite o nome e sobrenome.', 'erro'); inp.focus(); return; }
+      const r = acharNaBase(txt);
+      if (!r || !r.l) { setMsg(msg, `A matrícula ${txt} não está no plano de ocupação. Digite o nome e sobrenome.`, 'erro'); inp.select(); return; }
+      const pz = pessoaDaBase(r.l); nome = pz.nome; delete pz.nome; extra = pz;
+    } else {
+      nome = nomeBonito(txt);
+      if (nome.split(' ').length < 2) { setMsg(msg, base ? 'Digite a matrícula, ou nome e sobrenome.' : 'Digite nome e sobrenome.', 'erro'); inp.focus(); return; }
+      const r = acharNaBase(nome);   // nome único no plano: aproveita os dados
+      if (r && r.l) { const pz = pessoaDaBase(r.l); nome = pz.nome; delete pz.nome; extra = pz; }
+    }
+    if (extra && extra.mat) {
+      const ja = dados.senhas.find(x => x.mat === extra.mat && x.status !== 'ausente');
+      if (ja && !confirm(`A matrícula ${extra.mat} (${nome}) já tem a senha ${pad3(ja.n)} hoje (${ja.status === 'atendido' ? 'já atendida' : ja.status === 'chamado' ? 'em atendimento' : 'aguardando'}).\n\nGerar outra senha mesmo assim?`)) { setMsg(msg, 'Nenhuma senha gerada.', ''); return; }
+    }
+    const n = await acao(() => ops.cadastrar(nome, extra), msg);
     if (typeof n === 'number') {
-      setMsg(msg, `Senha ${pad3(n)} gerada para ${nome}.`, 'ok');
+      setMsg(msg, `Senha ${pad3(n)} gerada para ${nome}${extra ? ` (matrícula ${extra.mat})` : ''}.`, 'ok');
       inp.value = '';
+      $('#cad-achado').hidden = true;
     }
     inp.focus();
   });
+  /* ---------- base de colaboradores (plano de ocupação) ---------- */
+  // Fica no repositório de dados: base/colaboradores.json.gz (compactado) + base/info.json (resumo).
+  let base = null, baseInfo = null, baseCarregando = false, baseVerificada = 0, baseErro = '';
+  const semAcento = t => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const pareceMatricula = t => /^[a-z]?\d{3,}[a-z]?$/i.test(String(t).trim());
+  const chaveMat = t => String(t == null ? '' : t).trim().replace(/\.0+$/, '').replace(/^0+(?=\d)/, '').toUpperCase();
+  function bytesB64(u) {
+    let x = '';
+    for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(x);
+  }
+  async function gzip(txt) {
+    const st = new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function gunzip(buf) {
+    const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(st).text();
+  }
+  function carregarScript(src) {
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('não consegui carregar o leitor de Excel'));
+      document.head.appendChild(sc);
+    });
+  }
+  // Colunas aceitas (mesmos nomes do plano de ocupação usado no Hub e no painel da campanha)
+  const COLS_PLANO = {
+    mat: ['matricula', 'user id', 'user id ssff', 'userid', 'id contratado matricula'],
+    nome: ['nome', 'nome completo', 'nome do colaborador'],
+    gen: ['genero', 'sexo', 'sigla sexo'],
+    nasc: ['data de nascimento', 'data nascimento', 'data do nascimento', 'nascimento', 'dt nascimento'],
+    idade: ['idade', 'quantidade de anos de idade'],
+    adm: ['data admissao', 'data de admissao', 'data da admissao', 'admissao', 'admissao empresa atual', 'dt admissao'],
+    vp: ['vp', 'vice presidencia', 'vice presidente'],
+    dir: ['diretoria 1', 'diretoria', 'diretoria1'],
+    ger: ['gerencia', 'gerencia 1'],
+    ano: ['ano', 'ano competencia'],
+    mes: ['mes', 'mes competencia'],
+  };
+  function mapearColunas(cab) {
+    const n = cab.map(semAcento), m = {};
+    for (const [k, nomes] of Object.entries(COLS_PLANO)) {
+      for (const nm of nomes) { const i = n.indexOf(nm); if (i >= 0) { m[k] = i; break; } }
+    }
+    if (m.dir == null) { const i = n.findIndex(h => /^diretoria/.test(h)); if (i >= 0) m.dir = i; }
+    return m;
+  }
+  function dataPlano(v) {
+    if (v == null || v === '') return '';
+    if (typeof v === 'number' && window.XLSX) {
+      const d = XLSX.SSF.parse_date_code(v);
+      return d && d.y > 1900 ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : '';
+    }
+    const t = String(v).trim();
+    let m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+  }
+  function generoPlano(v) {
+    const n = semAcento(v);
+    if (!n) return '';
+    if (/^(f|fem|feminino|mulher)$/.test(n) || /^mulher cis/.test(n)) return 'Feminino';
+    if (/^(m|masc|masculino|homem)$/.test(n) || /^homem cis/.test(n)) return 'Masculino';
+    return String(v).trim().replace(/\s+/g, ' ');
+  }
+  const limpaTxt = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+  async function lerPlanoArquivo(f, aoProgresso) {
+    if (!window.XLSX) { aoProgresso('carregando o leitor de Excel'); await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); }
+    aoProgresso('lendo o arquivo');
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: false, dense: true });
+    let melhor = null;
+    for (const nomeAba of wb.SheetNames) {
+      const linhas = XLSX.utils.sheet_to_json(wb.Sheets[nomeAba], { header: 1, raw: true, defval: '' });
+      for (let i = 0; i < Math.min(15, linhas.length); i++) {
+        const m = mapearColunas(linhas[i] || []);
+        if (m.mat != null && m.nome != null) { if (!melhor || linhas.length > melhor.linhas.length) melhor = { linhas, i, m }; break; }
+      }
+    }
+    if (!melhor) throw new Error('não encontrei as colunas Matrícula e Nome nas 15 primeiras linhas');
+    const { linhas, i: lc, m } = melhor;
+    let dados0 = linhas.slice(lc + 1).filter(l => l && limpaTxt(l[m.mat]) && limpaTxt(l[m.nome]));
+    // Várias competências no arquivo: vale a mais recente
+    let comp = '';
+    if (m.ano != null && m.mes != null) {
+      const k = l => Number(l[m.ano]) * 100 + Number(l[m.mes]);
+      const max = Math.max(...dados0.map(k).filter(Number.isFinite));
+      if (Number.isFinite(max) && max > 0) { dados0 = dados0.filter(l => k(l) === max); comp = `${String(max % 100).padStart(2, '0')}/${Math.floor(max / 100)}`; }
+    }
+    aoProgresso('organizando ' + dados0.length.toLocaleString('pt-BR') + ' linhas');
+    const dic = { gen: [], vp: [], dir: [], ger: [] }, idx = { gen: new Map(), vp: new Map(), dir: new Map(), ger: new Map() };
+    const cod = (k, v) => { v = limpaTxt(v); if (!v) return -1; if (!idx[k].has(v)) { idx[k].set(v, dic[k].length); dic[k].push(v); } return idx[k].get(v); };
+    const porMat = new Map();
+    for (const l of dados0) {
+      const mat = chaveMat(l[m.mat]);
+      const idade = m.idade != null ? Number(String(l[m.idade]).replace(',', '.')) : NaN;
+      porMat.set(mat, [mat, nomeBonito(limpaTxt(l[m.nome])),
+        m.gen != null ? cod('gen', generoPlano(l[m.gen])) : -1,
+        m.nasc != null ? dataPlano(l[m.nasc]) : '',
+        m.adm != null ? dataPlano(l[m.adm]) : '',
+        Number.isFinite(idade) && idade > 10 && idade < 100 ? Math.floor(idade) : 0,
+        m.vp != null ? cod('vp', l[m.vp]) : -1,
+        m.dir != null ? cod('dir', l[m.dir]) : -1,
+        m.ger != null ? cod('ger', l[m.ger]) : -1]);
+    }
+    const achou = Object.keys(COLS_PLANO).filter(k => m[k] != null && !['mat', 'nome', 'ano', 'mes'].includes(k));
+    return { v: 1, arquivo: f.name, competencia: comp, geradoEm: Date.now(), total: porMat.size, colunas: achou, dic, linhas: [...porMat.values()] };
+  }
+  function indexarBase(b) {
+    const porMat = new Map(), porNome = new Map();
+    for (const l of b.linhas) {
+      porMat.set(l[0], l);
+      const k = semAcento(l[1]);
+      porNome.set(k, porNome.has(k) ? null : l);   // null = homônimos
+    }
+    return { ...b, porMat, porNome };
+  }
+  async function enviarBase(b, aoProgresso) {
+    aoProgresso('compactando');
+    const gz = await gzip(JSON.stringify({ v: b.v, dic: b.dic, linhas: b.linhas }));
+    aoProgresso(`enviando (${(gz.length / 1048576).toFixed(1).replace('.', ',')} MB)`);
+    const bl = await gj('POST', 'git/blobs', { content: bytesB64(gz), encoding: 'base64' });
+    const info = { arquivo: b.arquivo, competencia: b.competencia, geradoEm: b.geradoEm, total: b.total, colunas: b.colunas, por: (sessao && sessao.vacinadora) || '' };
+    const bi = await gj('POST', 'git/blobs', { content: b64enc(JSON.stringify(info, null, 1)), encoding: 'base64' });
+    aoProgresso('registrando');
+    await commitArvore([{ path: 'base/colaboradores.json.gz', sha: bl.sha }, { path: 'base/info.json', sha: bi.sha }], 'atualiza base de colaboradores');
+    return info;
+  }
+  // Confere o resumo (barato, com ETag) e baixa a base só quando ela mudou.
+  async function carregarBase(forcar) {
+    if (!conectado || baseCarregando) return;
+    if (!forcar && Date.now() - baseVerificada < 5 * 60000) return;
+    baseCarregando = true;
+    try {
+      const info = await lerJSONgh('base/info.json');
+      baseVerificada = Date.now();
+      if (!info) { base = null; baseInfo = null; }
+      else if (!base || !baseInfo || baseInfo.geradoEm !== info.geradoEm) {
+        const r = await req('GET', urlConteudo('base/colaboradores.json.gz'), { headers: { Accept: 'application/vnd.github.raw+json' } });
+        if (!r.ok) throw await ghErrResp(r);
+        base = indexarBase(JSON.parse(await gunzip(await r.arrayBuffer())));
+        baseInfo = info;
+      }
+      baseErro = '';
+    } catch (e) {
+      baseErro = erroTxt(e);
+      baseVerificada = Date.now() - 4 * 60000;
+    } finally { baseCarregando = false; }
+    renderBaseUI();
+  }
+  const idadeEm = (iso, ref) => { if (!iso) return null; const [y, mo, d] = iso.split('-').map(Number); let a = ref.getFullYear() - y; if (ref.getMonth() + 1 < mo || (ref.getMonth() + 1 === mo && ref.getDate() < d)) a--; return a; };
+  function faixaEtaria(a) { if (a == null || a < 14 || a > 100) return ''; return a < 30 ? 'Até 29 anos' : a < 40 ? '30 a 39 anos' : a < 50 ? '40 a 49 anos' : a < 60 ? '50 a 59 anos' : '60 anos ou mais'; }
+  function faixaTempo(a) { if (a == null || a < 0 || a > 70) return ''; return a < 1 ? 'Menos de 1 ano' : a < 3 ? '1 a 2 anos' : a < 6 ? '3 a 5 anos' : a < 11 ? '6 a 10 anos' : a < 21 ? '11 a 20 anos' : 'Mais de 20 anos'; }
+  // Dados gravados no atendimento: só o necessário (faixas, não as datas)
+  function pessoaDaBase(l) {
+    const hoje = new Date(), dc = (k, i) => i >= 0 ? base.dic[k][i] : '';
+    const idade = l[3] ? idadeEm(l[3], hoje) : (l[5] || null);
+    return { nome: l[1], mat: l[0], gen: dc('gen', l[2]), faixa: faixaEtaria(idade), tempo: faixaTempo(l[4] ? idadeEm(l[4], hoje) : null), vp: dc('vp', l[6]), dir: dc('dir', l[7]), ger: dc('ger', l[8]) };
+  }
+  function acharNaBase(txt) {
+    if (!base) return null;
+    const t = String(txt || '').trim();
+    if (pareceMatricula(t)) { const l = base.porMat.get(chaveMat(t)); return l ? { l, por: 'mat' } : { l: null, por: 'mat' }; }
+    const l = base.porNome.get(semAcento(t));
+    return l ? { l, por: 'nome' } : null;
+  }
+  function renderBaseUI() {
+    const tem = !!(base && baseInfo);
+    $('#base-cad').textContent = tem ? `base: ${baseInfo.total.toLocaleString('pt-BR')} pessoas` : '';
+    $('#nome-rot').textContent = tem ? 'Matrícula ou nome e sobrenome' : 'Nome e sobrenome';
+    $('#nome').placeholder = tem ? 'Ex.: 80012345 ou Maria Souza' : 'Ex.: Maria Souza';
+    const st = $('#base-st');
+    if (tem) st.innerHTML = `<b>${baseInfo.total.toLocaleString('pt-BR')} pessoas</b>${baseInfo.competencia ? ` · competência ${esc(baseInfo.competencia)}` : ''} · carregada em ${new Date(baseInfo.geradoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} (${esc(baseInfo.arquivo)})${baseInfo.colunas && baseInfo.colunas.length < 6 ? `<br>Colunas encontradas além de matrícula e nome: ${baseInfo.colunas.map(esc).join(', ') || 'nenhuma'}` : ''}`;
+    else st.textContent = baseErro ? 'Não consegui ler a base: ' + baseErro : (conectado ? 'Nenhuma base carregada.' : 'Conecte ao GitHub.');
+    $('#b-base-rem').hidden = !tem;
+    if (vista === 'recepcao') previaCadastro();
+  }
+  function previaCadastro() {
+    const box = $('#cad-achado'), v = $('#nome').value.trim();
+    const r = v.length >= 3 ? acharNaBase(v) : null;
+    if (!r) { box.hidden = true; return; }
+    box.hidden = false;
+    if (!r.l) { box.className = 'achado nao'; box.innerHTML = `<i>!</i><span>Matrícula não encontrada no plano. Confira o número ou digite o nome.</span>`; return; }
+    const pz = pessoaDaBase(r.l);
+    box.className = 'achado';
+    box.innerHTML = `<i>✓</i><span><b>${esc(pz.nome)}</b> · matrícula ${esc(pz.mat)}<small>${[pz.dir || pz.vp, pz.ger].filter(Boolean).map(esc).join(' · ') || 'Encontrado no plano de ocupação'}</small></span>`;
+  }
+  $('#nome').addEventListener('input', previaCadastro);
+  $('#f-base').addEventListener('change', async () => {
+    const f = $('#f-base').files[0], msg = $('#base-msg');
+    if (!f) return;
+    if (!conectado) { setMsg(msg, 'Conecte ao GitHub antes.', 'erro'); return; }
+    if (!('CompressionStream' in window)) { setMsg(msg, 'Este navegador é antigo demais para enviar a base. Use o Chrome ou o Edge atualizado.', 'erro'); return; }
+    $('#f-base').disabled = true;
+    try {
+      const b = await lerPlanoArquivo(f, et => setMsg(msg, et + '…', ''));
+      if (!b.total) throw new Error('o arquivo não tem linhas com matrícula e nome');
+      const info = await enviarBase(b, et => setMsg(msg, et + '…', ''));
+      base = indexarBase(b); baseInfo = info; baseVerificada = Date.now(); baseErro = '';
+      setMsg(msg, `Base carregada: ${b.total.toLocaleString('pt-BR')} pessoas${b.competencia ? ` (competência ${b.competencia})` : ''}.`, 'ok');
+      renderBaseUI();
+    } catch (e) {
+      setMsg(msg, 'Não foi possível carregar a base: ' + (e && e.name === 'GhError' ? erroTxt(e) : (e && e.message) || e), 'erro');
+    } finally { $('#f-base').disabled = false; $('#f-base').value = ''; }
+  });
+  $('#b-base-rem').addEventListener('click', async () => {
+    const b = $('#b-base-rem'), msg = $('#base-msg');
+    if (!b.dataset.conf) {
+      b.dataset.conf = '1'; b.textContent = 'Confirmar remoção'; b.classList.add('conf');
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = 'Remover base'; b.classList.remove('conf'); } }, 4000);
+      return;
+    }
+    delete b.dataset.conf; b.textContent = 'Remover base'; b.classList.remove('conf');
+    try {
+      const arqs = (await ghList('base')).filter(x => x.type === 'file').map(x => ({ path: 'base/' + x.name, sha: null }));
+      if (arqs.length) await commitArvore(arqs, 'remove base de colaboradores');
+      base = null; baseInfo = null; baseVerificada = Date.now();
+      setMsg(msg, 'Base removida. Os atendimentos já registrados continuam com os dados gravados.', 'ok');
+      renderBaseUI();
+    } catch (e) { setMsg(msg, 'Não foi possível remover: ' + erroTxt(e), 'erro'); }
+  });
+
   /* ---------- turno e guichê (recepção e vacinadora) ---------- */
   function limparGuiche(g) { return String(g || '').trim().replace(/^guich[eê]\s*/i, '').replace(/\s+/g, ' ').toUpperCase(); }
   async function entrarTurno(nomeRaw, guicheRaw, msg) {
@@ -1604,7 +1877,7 @@ td.r, th.r { text-align: right; }
     if (meu) {
       $('#vac-sen').textContent = pad3(meu.n);
       $('#vac-nome').textContent = meu.nome;
-      $('#vac-info').textContent = `Chegou às ${fmtHora(meu.chegada)} · esperou ${fmtDur(meu.chamada - meu.chegada)} · em atendimento há ${fmtDur(agora - meu.chamada)}${meu.chamadas > 1 ? ` · chamada ${meu.chamadas} vezes` : ''}`;
+      $('#vac-info').textContent = `${meu.mat ? `Matrícula ${meu.mat} · ` : ''}Chegou às ${fmtHora(meu.chegada)} · esperou ${fmtDur(meu.chamada - meu.chegada)} · em atendimento há ${fmtDur(agora - meu.chamada)}${meu.chamadas > 1 ? ` · chamada ${meu.chamadas} vezes` : ''}`;
       $('#vac-fila-txt').textContent = txtFila + ' na fila geral.';
       ['#vac-finalizar', '#vac-rechamar', '#vac-ausente'].forEach(q => $(q).disabled = !conectado || ocupado);
     } else {
@@ -1616,7 +1889,7 @@ td.r, th.r { text-align: right; }
       $('#vac-fila').innerHTML = fila.length ? fila.slice(0, 30).map(x => {
         const w = agora - x.chegada;
         const cls = w >= 40 * 60000 ? 'crit' : w >= 20 * 60000 ? 'warn' : '';
-        return `<li class="item"><span class="sen">${pad3(x.n)}</span><span class="info"><b>${esc(x.nome)}</b><small>Chegou às ${fmtHora(x.chegada)}</small></span><span class="espera ${cls}">${fmtDur(w)}</span></li>`;
+        return `<li class="item"><span class="sen">${pad3(x.n)}</span><span class="info"><b>${esc(x.nome)}</b><small>${x.mat ? `Mat. ${esc(x.mat)} · ` : ''}Chegou às ${fmtHora(x.chegada)}</small></span><span class="espera ${cls}">${fmtDur(w)}</span></li>`;
       }).join('') : '<li class="vazio">Ninguém aguardando no momento.</li>';
     }
     ['#b-trocar-g', '#b-encerrar'].forEach(q => $(q).disabled = ocupado);
@@ -1969,6 +2242,26 @@ td.r, th.r { text-align: right; }
         <div class="eixo">${cols.map(c => `<div><b>${String(c.h).padStart(2, '0')}h</b>${c.n} pess.</div>`).join('')}</div>`;
     }
 
+    // Perfil: pessoas chamadas (em atendimento ou atendidas), sem as ausentes
+    const atend = todas.filter(s => s.status === 'chamado' || s.status === 'atendido');
+    const ORD = { faixa: ['Até 29 anos', '30 a 39 anos', '40 a 49 anos', '50 a 59 anos', '60 anos ou mais'], tempo: ['Menos de 1 ano', '1 a 2 anos', '3 a 5 anos', '6 a 10 anos', '11 a 20 anos', 'Mais de 20 anos'] };
+    const bloco = (tit, k, top) => {
+      const c = new Map(); let sem = 0;
+      atend.forEach(s => { const v = s[k]; if (v) c.set(v, (c.get(v) || 0) + 1); else sem++; });
+      let it = [...c.entries()];
+      if (ORD[k]) it.sort((a, b) => ORD[k].indexOf(a[0]) - ORD[k].indexOf(b[0])); else it.sort((a, b) => b[1] - a[1]);
+      let outros = 0;
+      if (top && it.length > top) { outros = it.slice(top).reduce((x, y) => x + y[1], 0); it = it.slice(0, top); }
+      const mx = Math.max(1, ...it.map(x => x[1]), outros, sem);
+      const tot = atend.length || 1;
+      const lin = (rot, n, cls) => `<div class="pf-l ${cls || ''}" title="${esc(rot)}: ${n}"><span>${esc(rot)}</span><i style="width:${n / mx * 100}%"></i><b>${n} <small>${Math.round(n / tot * 100)}%</small></b></div>`;
+      return `<div class="pf"><h3>${tit}</h3>${it.map(([r, n]) => lin(r, n)).join('')}${outros ? lin('Outras', outros, 'sem') : ''}${sem ? lin('Sem dado do plano', sem, 'sem') : ''}${!it.length && !sem ? '<p class="nota">Sem atendimentos.</p>' : ''}</div>`;
+    };
+    $('#r-perfil-n').textContent = `${atend.length} ${atend.length === 1 ? 'pessoa chamada' : 'pessoas chamadas'} (sem ausentes)`;
+    $('#r-perfil').innerHTML = atend.some(s => s.mat)
+      ? [bloco('Gênero', 'gen'), bloco('Faixa etária', 'faixa'), bloco('Tempo de empresa', 'tempo'), bloco('VP', 'vp', 8), bloco('Diretoria', 'dir', 8), bloco('Gerência', 'ger', 8)].join('')
+      : '<p class="nota">Ainda não há atendimentos com dados do plano de ocupação neste período. Eles aparecem quando a recepção gera a senha pela matrícula.</p>';
+
     const vacs = new Map();
     todas.filter(s => s.status !== 'aguardando').forEach(s => { const k = s.vacinadora || ''; if (!vacs.has(k)) vacs.set(k, []); vacs.get(k).push(s); });
     $('#r-vacs').innerHTML = vacs.size ? `<table><thead><tr><th>Vacinadora</th><th>Guichês</th><th class="r">Chamados</th><th class="r">Finalizados</th><th class="r">Não compareceram</th><th class="r">Espera média</th><th class="r">Atendimento médio</th></tr></thead><tbody>
@@ -1982,16 +2275,16 @@ td.r, th.r { text-align: right; }
     const det = [...todas].sort((x, y) => y.chegada - x.chegada);
     const LIM = 500;
     const sit = s => s.status === 'ausente' ? 'Não compareceu' : s.status === 'atendido' ? 'Atendido' : s.status === 'chamado' ? 'Em atendimento' : 'Aguardando';
-    $('#r-det').innerHTML = det.length ? `<table><thead><tr><th>Data</th><th>Senha</th><th>Nome</th><th>Chegada</th><th>Chamada</th><th>Fim</th><th class="r">Espera</th><th class="r">Atendimento</th><th>Guichê</th><th>Vacinadora</th><th>Situação</th></tr></thead><tbody>
-      ${det.slice(0, LIM).map(s => `<tr><td>${fmtData(s.dia)}</td><td>${pad3(s.n)}</td><td class="nome">${esc(s.nome)}</td><td>${fmtHora(s.chegada)}</td><td>${fmtHora(s.chamada)}</td><td>${fmtHora(s.fim)}</td><td class="r">${s.chamada ? fmtDur(s.chamada - s.chegada) : '—'}</td><td class="r">${s.status === 'atendido' && s.fim && s.chamada ? fmtDur(s.fim - s.chamada) : '—'}</td><td>${s.guiche ? `<span class="det-g">${esc(s.guiche)}</span>` : '—'}</td><td>${esc(s.vacinadora || '—')}</td><td>${sit(s)}</td></tr>`).join('')}
+    $('#r-det').innerHTML = det.length ? `<table><thead><tr><th>Data</th><th>Senha</th><th>Nome</th><th>Matrícula</th><th>Chegada</th><th>Chamada</th><th>Fim</th><th class="r">Espera</th><th class="r">Atendimento</th><th>Guichê</th><th>Vacinadora</th><th>Situação</th></tr></thead><tbody>
+      ${det.slice(0, LIM).map(s => `<tr><td>${fmtData(s.dia)}</td><td>${pad3(s.n)}</td><td class="nome">${esc(s.nome)}</td><td>${esc(s.mat || '—')}</td><td>${fmtHora(s.chegada)}</td><td>${fmtHora(s.chamada)}</td><td>${fmtHora(s.fim)}</td><td class="r">${s.chamada ? fmtDur(s.chamada - s.chegada) : '—'}</td><td class="r">${s.status === 'atendido' && s.fim && s.chamada ? fmtDur(s.fim - s.chamada) : '—'}</td><td>${s.guiche ? `<span class="det-g">${esc(s.guiche)}</span>` : '—'}</td><td>${esc(s.vacinadora || '—')}</td><td>${sit(s)}</td></tr>`).join('')}
       </tbody></table>${det.length > LIM ? `<p class="nota">Mostrando ${LIM} de ${det.length} registros. Exporte a planilha para ver todos.</p>` : ''}` : '<p class="nota">Nenhum registro no período.</p>';
   }
 
   $('#b-exportar').addEventListener('click', () => {
     if (!relDados) return;
-    const linhas = [['Data', 'Senha', 'Nome', 'Chegada', 'Chamada', 'Fim do atendimento', 'Espera (min)', 'Atendimento (min)', 'Guichê', 'Vacinadora', 'Situação']];
+    const linhas = [['Data', 'Senha', 'Nome', 'Matrícula', 'Gênero', 'Faixa etária', 'Tempo de empresa', 'VP', 'Diretoria', 'Gerência', 'Chegada', 'Chamada', 'Fim do atendimento', 'Espera (min)', 'Atendimento (min)', 'Guichê', 'Vacinadora', 'Situação']];
     filtrarRel().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.chegada - b.chegada).forEach(s => linhas.push([
-      fmtData(s.dia), pad3(s.n), s.nome, fmtHora(s.chegada), s.chamada ? fmtHora(s.chamada) : '', s.fim ? fmtHora(s.fim) : '',
+      fmtData(s.dia), pad3(s.n), s.nome, s.mat || '', s.gen || '', s.faixa || '', s.tempo || '', s.vp || '', s.dir || '', s.ger || '', fmtHora(s.chegada), s.chamada ? fmtHora(s.chamada) : '', s.fim ? fmtHora(s.fim) : '',
       s.chamada ? ((s.chamada - s.chegada) / 60000).toFixed(1).replace('.', ',') : '',
       s.status === 'atendido' && s.fim && s.chamada ? ((s.fim - s.chamada) / 60000).toFixed(1).replace('.', ',') : '',
       s.guiche || '', s.vacinadora || '',
@@ -2032,6 +2325,7 @@ td.r, th.r { text-align: right; }
     if (antes === 'painel' && v !== 'painel') { pararMidia(); $('#tv-chamada').hidden = true; }
     if (v === 'recepcao') { renderRecepcao(); setTimeout(() => $('#nome').focus(), 0); }
     if (v === 'vacinadora') { vacTrocando = false; renderVac(); }
+    if (v === 'configurar') { renderBaseUI(); carregarBase(true); }
     if (v === 'painel') {
       tvPrimed = false; relogio(); renderPainel();
       $('#tv-ativar').hidden = somAtivo && conectado;
