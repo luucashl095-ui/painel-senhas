@@ -92,7 +92,7 @@ nav a[aria-current="page"] { color: var(--vivo); font-weight: 600; background: v
 .btn.sm { padding: 4px 10px; font-size: .82rem; border-radius: 7px; }
 .btn.fant { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.fant:hover:not(:disabled) { color: var(--ink); background: var(--sunk); }
-.btn.fant.conf { color: var(--crit); border-color: var(--crit); background: var(--crit-bg); }
+.btn.fant.conf, .btn.conf { color: var(--crit); border-color: var(--crit); background: var(--crit-bg); }
 .btn.grande { width: 100%; padding: 18px; font-size: 1.35rem; font-weight: 600; background: var(--vivo); color: #fff; border: 0; border-radius: var(--r); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .btn.grande:hover:not(:disabled) { background: var(--vivo-escuro); }
 .btn.grande:disabled { background: #b9a7c7; opacity: 1; }
@@ -169,6 +169,47 @@ textarea { resize: vertical; width: 100%; }
 .fx-col span { font-size: .72rem; color: var(--muted); line-height: 1; }
 .fx-col.agora span { color: var(--vivo); font-weight: 600; }
 
+/* sessão na recepção e guichês */
+.turno-rec { display: flex; flex-direction: column; gap: 8px; }
+.turno-rec .linha input.curto { flex: 0 1 110px; }
+.sessao-rec { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--vivo-suave); border-radius: 8px; padding: 8px 12px; font-size: .9rem; }
+.postos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.postos li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.postos li:first-child { border-top: 0; }
+.postos .g { font-weight: 700; color: var(--vivo); }
+.postos small { color: var(--muted); display: block; }
+.det-g { color: var(--vivo); font-weight: 600; }
+
+/* vacinadora (celular) */
+.vac { max-width: 560px; }
+.vac-form { display: flex; flex-direction: column; gap: 8px; }
+.vac-form input { font-size: 1.15rem; padding: 14px; }
+.vac-form .btn.grande { margin-top: 8px; }
+.vac-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--sh); }
+.vac-topo > div:first-child { display: flex; flex-direction: column; line-height: 1.2; flex: none; }
+.vac-g { font-size: 1.4rem; font-weight: 700; color: var(--vivo); white-space: nowrap; }
+.vac-topo small { color: var(--muted); }
+.vac-topo-bt { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vac-cont { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px 12px; }
+.vac-cont b { font-size: 2.6rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.vac-cont span { color: var(--muted); font-size: 1.05rem; }
+.vac-bt { padding: 24px 18px; font-size: 1.5rem; margin-bottom: 14px; touch-action: manipulation; }
+.vac-bt.ok { background: var(--ok); }
+.vac-bt.ok:hover:not(:disabled) { background: #0b6e4b; }
+#vac-disp .lista, #vac-atend .vac-paciente { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 6px 16px; box-shadow: var(--sh); }
+.vac-paciente { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 18px 20px !important; margin-bottom: 14px; border-top: 6px solid var(--vivo) !important; }
+.vac-paciente .rot { font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.vac-sen { font-size: 3.4rem; font-weight: 700; color: var(--vivo); line-height: 1; letter-spacing: -.03em; }
+.vac-nome { font-size: 1.75rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.vac-paciente small { color: var(--muted); font-size: .92rem; }
+.vac-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.vac-sec .btn { padding: 14px 10px; font-size: 1rem; touch-action: manipulation; }
+.btn.carregando { position: relative; color: transparent !important; }
+.btn.carregando::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .45); border-top-color: #fff; animation: gira .7s linear infinite; }
+.btn:not(.prim):not(.grande).carregando::after { border-color: var(--line-2); border-top-color: var(--vivo); }
+@keyframes gira { to { transform: rotate(360deg); } }
+.vac-aviso { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-weight: 500; margin-bottom: 12px; }
+
 /* configurar */
 .conf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 20px; align-items: start; }
 .campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -217,6 +258,9 @@ textarea { resize: vertical; width: 100%; }
 .tv-num { font-weight: 700; line-height: .95; font-size: clamp(5rem, 10vw, 11rem); color: var(--vivo); letter-spacing: -.04em; }
 .tv-nome { font-size: clamp(1.4rem, 2.4vw, 2.7rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; color: var(--ink); letter-spacing: -.01em; }
 .tv-dir { color: var(--muted); font-size: clamp(.95rem, 1.3vw, 1.45rem); }
+.tv-guiche { display: inline-block; margin: .8vh 0 .4vh; background: var(--vivo); color: #fff; font-weight: 700; font-size: clamp(1.4rem, 2.4vw, 2.8rem); padding: .3vh 1.2vw; border-radius: .6vw; letter-spacing: -.01em; }
+#ov-guiche { display: inline-block; background: var(--vivo); color: #fff; font-weight: 700; font-size: clamp(2.6rem, 5.6vw, 6.4rem); padding: .6vh 2.2vw; border-radius: 1vw; margin-top: 1vh; letter-spacing: -.02em; }
+.h-g { color: var(--vivo); font-weight: 700; font-size: clamp(1rem, 1.45vw, 1.6rem); white-space: nowrap; }
 .tv-atual.chamando .tv-num { animation: piscar 1s ease-in-out 4; }
 @keyframes piscar { 50% { opacity: .25; } }
 .tv-hist { display: flex; flex-direction: column; gap: 1vh; min-height: 0; }
@@ -310,6 +354,7 @@ td.r, th.r { text-align: right; }
       <div class="marca"><img src="img/logo-bem-estar.png" alt="Bem-estar"><span class="sep" aria-hidden="true"></span><div class="marca-txt"><h1 id="topo-unidade">Sala de Vacina</h1><span>Painel de senhas</span></div></div>
       <nav aria-label="Telas">
         <a href="#recepcao" data-v="recepcao">Recepção</a>
+        <a href="#vacinadora" data-v="vacinadora">Vacinadora</a>
         <a href="#painel" data-v="painel">Painel TV</a>
         <a href="#relatorio" data-v="relatorio">Relatório</a>
         <a href="#configurar" data-v="configurar">Configurar</a>
@@ -356,14 +401,28 @@ td.r, th.r { text-align: right; }
         <button id="b-proximo" class="btn grande" type="button" disabled>Chamar próximo<small id="prox-info">Fila vazia</small></button>
 
         <div class="cartao">
-          <h2>Chamada no painel</h2>
-          <div class="atual-box" id="atual-box"><p class="vazio">Nenhuma pessoa chamada hoje.</p></div>
+          <h2>Meu atendimento <span class="cont">recepção como guichê</span></h2>
+          <form id="f-turno-rec" class="turno-rec" autocomplete="off" hidden>
+            <p class="nota">Para chamar por aqui, informe quem atende e o guichê. O nome não aparece na TV.</p>
+            <div class="linha">
+              <input type="text" id="tr-nome" maxlength="40" placeholder="Seu nome" aria-label="Seu nome">
+              <input type="text" id="tr-guiche" class="curto" maxlength="10" inputmode="numeric" placeholder="Guichê" aria-label="Guichê">
+              <button class="btn prim" type="submit" id="b-turno-rec">Entrar</button>
+            </div>
+          </form>
+          <div class="sessao-rec" id="sessao-rec" hidden><span id="sessao-rec-txt"></span><button class="btn sm fant" type="button" id="b-sair-rec">Trocar / sair</button></div>
+          <div class="atual-box" id="atual-box"><p class="vazio">Nenhum atendimento aberto.</p></div>
           <div class="acoes">
             <button id="b-finalizar" class="btn prim" type="button" disabled>Finalizar atendimento</button>
             <button id="b-rechamar" class="btn" type="button" disabled>Chamar de novo</button>
             <button id="b-ausente" class="btn" type="button" disabled>Não compareceu</button>
           </div>
           <p class="dica" id="op-msg"></p>
+        </div>
+
+        <div class="cartao">
+          <h2>Guichês ativos <span class="cont" id="cont-postos"></span></h2>
+          <ul class="postos" id="postos"></ul>
         </div>
 
       </section>
@@ -385,6 +444,47 @@ td.r, th.r { text-align: right; }
     </div>
   </main>
 
+  <!-- VACINADORA (celular) -->
+  <main id="v-vacinadora" class="vista vac" hidden>
+    <section class="cartao" id="vac-entrar">
+      <h2 id="vac-entrar-tit">Iniciar turno</h2>
+      <p class="nota">Informe seu nome e o guichê onde vai atender agora. Seu nome fica só no relatório e não aparece na TV.</p>
+      <form id="f-turno" class="vac-form" autocomplete="off">
+        <label for="t-nome">Seu nome</label>
+        <input type="text" id="t-nome" maxlength="40" placeholder="Ex.: Ana Souza" autocapitalize="words">
+        <label for="t-guiche">Guichê</label>
+        <input type="text" id="t-guiche" maxlength="10" inputmode="numeric" placeholder="Ex.: 3">
+        <button class="btn grande" type="submit" id="b-turno">Começar atendimento</button>
+        <button class="btn fant" type="button" id="b-turno-cancelar" hidden>Cancelar</button>
+        <p class="dica" id="turno-msg"></p>
+      </form>
+    </section>
+    <section id="vac-painel" hidden>
+      <div class="vac-topo">
+        <div><span class="vac-g" id="vac-g">Guichê</span><small id="vac-quem"></small></div>
+        <div class="vac-topo-bt"><button class="btn sm" type="button" id="b-trocar-g">Trocar guichê</button><button class="btn sm fant" type="button" id="b-encerrar">Encerrar turno</button></div>
+      </div>
+      <div class="vac-aviso" id="vac-aviso" hidden></div>
+      <div id="vac-disp">
+        <div class="vac-cont"><b id="vac-n">0</b><span id="vac-n-txt">pessoas aguardando</span></div>
+        <button id="vac-proximo" class="btn grande vac-bt" type="button" disabled>Chamar próximo<small id="vac-prox-info">Fila vazia</small></button>
+        <ol id="vac-fila" class="lista"></ol>
+      </div>
+      <div id="vac-atend" hidden>
+        <div class="vac-paciente">
+          <span class="rot">Em atendimento</span>
+          <span class="vac-sen" id="vac-sen">---</span>
+          <b class="vac-nome" id="vac-nome"></b>
+          <small id="vac-info"></small>
+        </div>
+        <button id="vac-finalizar" class="btn grande vac-bt ok" type="button">Finalizar atendimento</button>
+        <div class="vac-sec"><button class="btn" type="button" id="vac-rechamar">Chamar novamente</button><button class="btn" type="button" id="vac-ausente">Não compareceu</button></div>
+        <p class="nota" id="vac-fila-txt"></p>
+      </div>
+      <p class="dica" id="vac-msg"></p>
+    </section>
+  </main>
+
   <!-- PAINEL TV -->
   <main id="v-painel" class="tv" hidden>
     <div class="tv-topo">
@@ -398,6 +498,7 @@ td.r, th.r { text-align: right; }
           <div class="tv-rot">Senha</div>
           <div class="tv-num" id="tv-num">---</div>
           <div class="tv-nome" id="tv-nome">Aguardando a primeira chamada</div>
+          <div class="tv-guiche" id="tv-guiche" hidden></div>
           <div class="tv-dir" id="tv-dir">Dirija-se à sala de vacinação</div>
         </section>
         <div class="tv-hist">
@@ -412,6 +513,7 @@ td.r, th.r { text-align: right; }
       <div class="tv-rot">Senha</div>
       <div id="ov-num">000</div>
       <div id="ov-nome"></div>
+      <div id="ov-guiche" hidden></div>
       <div id="ov-frase"></div>
     </div>
     <div class="tv-ativar" id="tv-ativar">
@@ -434,6 +536,8 @@ td.r, th.r { text-align: right; }
         <div class="filtros">
           <div class="campo"><label for="r-de">De</label><input type="date" id="r-de"></div>
           <div class="campo"><label for="r-ate">Até</label><input type="date" id="r-ate"></div>
+          <div class="campo"><label for="r-vac">Vacinadora</label><select id="r-vac"><option value="">Todas</option></select></div>
+          <div class="campo"><label for="r-gui">Guichê</label><select id="r-gui"><option value="">Todos</option></select></div>
           <div class="rapidos">
             <button class="btn sm" type="button" data-p="0">Hoje</button>
             <button class="btn sm" type="button" data-p="6">7 dias</button>
@@ -445,12 +549,16 @@ td.r, th.r { text-align: right; }
             <button class="btn prim" type="button" id="b-exportar" disabled>Exportar planilha (CSV)</button>
           </div>
         </div>
-        <p class="nota">Tempo de espera = da chegada (senha gerada) até a primeira chamada no painel. Os registros ficam guardados por 60 dias.</p>
+        <p class="nota">Tempo de espera = da chegada (senha gerada) até a primeira chamada. Tempo de atendimento = da chamada até “Finalizar atendimento”. Os registros ficam guardados por 60 dias.</p>
       </div>
       <div class="tiles" id="r-tiles"></div>
       <div class="cartao">
         <h2>Espera média por horário de chegada</h2>
         <div class="grafico" id="r-graf"><p class="nota">Sem dados no período.</p></div>
+      </div>
+      <div class="cartao">
+        <h2>Por vacinadora</h2>
+        <div class="tabela" id="r-vacs"></div>
       </div>
       <div class="cartao">
         <h2>Por dia</h2>
@@ -539,6 +647,25 @@ td.r, th.r { text-align: right; }
   const TAB = (crypto.randomUUID && crypto.randomUUID()) || ('t' + Math.random().toString(36).slice(2));
   const RE_DIA = /^\d{4}-\d{2}-\d{2}\.json$/;
   const EXT_VID = /\.(mp4|webm|m4v)$/i, EXT_IMG = /\.(png|jpe?g|webp|gif)$/i;
+  // Identificação deste aparelho (para saber se o guichê ocupado é deste celular)
+  const APARELHO = (() => {
+    try {
+      let a = localStorage.getItem('painel-senhas-aparelho');
+      if (!a) { a = 'a' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('painel-senhas-aparelho', a); }
+      return a;
+    } catch (e) { return 'a' + Math.random().toString(36).slice(2, 10); }
+  })();
+  // Turno: quem atende e em qual guichê (vale só para o dia em que foi aberto)
+  let sessao = null;
+  try { sessao = JSON.parse(localStorage.getItem('painel-senhas-turno') || 'null'); } catch (e) { sessao = null; }
+  function salvarSessao(v) {
+    sessao = v;
+    try { if (v) localStorage.setItem('painel-senhas-turno', JSON.stringify(v)); else localStorage.removeItem('painel-senhas-turno'); } catch (e) { /* sem armazenamento */ }
+  }
+  function sessaoValida() {
+    if (sessao && sessao.dia !== diaStr()) salvarSessao(null);
+    return sessao;
+  }
 
   function diaStr(d = new Date()) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -562,7 +689,7 @@ td.r, th.r { text-align: right; }
   const mediaDe = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   function estat(lista) {
     const esp = lista.filter(s => s.chamada).map(s => s.chamada - s.chegada);
-    const atd = lista.filter(s => s.fim && s.chamada).map(s => s.fim - s.chamada);
+    const atd = lista.filter(s => s.status === 'atendido' && s.fim && s.chamada).map(s => s.fim - s.chamada);
     return {
       total: lista.length,
       chamados: lista.filter(s => s.status === 'chamado' || s.status === 'atendido').length,
@@ -802,6 +929,7 @@ td.r, th.r { text-align: right; }
   function normal(d, raw) {
     const o = Object.assign(vazio(d), raw ? JSON.parse(JSON.stringify(raw)) : {});
     if (!Array.isArray(o.senhas)) o.senhas = [];
+    if (!o.postos || typeof o.postos !== 'object') o.postos = {};
     o.dia = d;
     return o;
   }
@@ -846,6 +974,7 @@ td.r, th.r { text-align: right; }
       const d = normal(d0, g.existe && g.texto ? JSON.parse(g.texto) : null);
       const out = fn(d);
       if (out === false) return false;
+      if (out && out.semGravar) return out;
       const novo = JSON.stringify(d);
       try { await ghPut(path, novo, g.existe ? g.sha : null, 'atualiza fila'); }
       catch (e) {
@@ -858,7 +987,10 @@ td.r, th.r { text-align: right; }
     throw new Error('Outro aparelho está atualizando a fila. Tente de novo.');
   }
 
-  let ocupado = false;
+  let ocupado = false, ultimoBotao = null;
+  // Guarda o botão tocado (para mostrar "carregando" nele, inclusive no iPhone, que não foca botões)
+  document.addEventListener('click', ev => { ultimoBotao = ev.target.closest ? ev.target.closest('button') : null; }, true);
+  document.addEventListener('submit', ev => { ultimoBotao = ev.target.querySelector('button[type="submit"]'); }, true);
   async function acao(fn, msgEl) {
     if (!conectado) { if (msgEl) setMsg(msgEl, 'Conecte ao GitHub primeiro.', 'erro'); return; }
     if (ocupado) return;
@@ -870,17 +1002,29 @@ td.r, th.r { text-align: right; }
     } finally { ocupado = false; travarBotoes(false); }
   }
   function travarBotoes(on) {
-    if (on) document.querySelectorAll('#v-recepcao button').forEach(b => b.disabled = true);
-    else renderRecepcao();
+    if (on) {
+      if (ultimoBotao && ultimoBotao.isConnected) ultimoBotao.classList.add('carregando');
+      document.querySelectorAll('#v-recepcao button, #v-vacinadora button').forEach(b => b.disabled = true);
+    } else {
+      document.querySelectorAll('.carregando').forEach(b => b.classList.remove('carregando'));
+      renderRecepcao(); renderVac();
+    }
   }
 
-  function marcarChamado(d, s) {
+  function marcarChamado(d, s, ses) {
     s.status = 'chamado';
     if (!s.chamada) s.chamada = Date.now();
     s.chamadas = (s.chamadas || 0) + 1;
+    s.fim = null;
+    if (ses) {
+      s.vacinadora = ses.vacinadora; s.guiche = ses.guiche;
+      if (!d.postos[ses.guiche] || d.postos[ses.guiche].aparelho !== APARELHO) d.postos[ses.guiche] = { vacinadora: ses.vacinadora, desde: Date.now(), aparelho: APARELHO };
+    }
     d.seq = (d.seq || 0) + 1;
-    d.atual = { n: s.n, nome: s.nome, em: Date.now(), seq: d.seq };
+    d.atual = { n: s.n, nome: s.nome, guiche: s.guiche || null, em: Date.now(), seq: d.seq };
   }
+  // Atendimento aberto (chamado e ainda não finalizado) de um guichê
+  const abertoDe = (lista, g) => g == null ? null : lista.find(x => x.status === 'chamado' && x.guiche === g) || null;
 
   const ops = {
     cadastrar: nome => mutar(d => {
@@ -888,10 +1032,22 @@ td.r, th.r { text-align: right; }
       d.senhas.push({ n: d.ultimo, nome, chegada: Date.now(), chamada: null, status: 'aguardando', chamadas: 0 });
       return d.ultimo;
     }),
-    proximo: () => mutar(d => {
+    // Chamada atômica: lê a versão mais nova da fila; se outro aparelho gravou antes, refaz com a fila atualizada.
+    proximo: ses => mutar(d => {
+      const ab = abertoDe(d.senhas, ses.guiche);
+      if (ab) return { semGravar: true, aberto: ab };
       const s = d.senhas.filter(x => x.status === 'aguardando').sort((a, b) => a.chegada - b.chegada)[0];
       if (!s) return false;
-      marcarChamado(d, s);
+      marcarChamado(d, s, ses);
+      return s;
+    }),
+    chamarPessoa: (n, ses) => mutar(d => {
+      const ab = abertoDe(d.senhas, ses.guiche);
+      if (ab && ab.n !== n) return { semGravar: true, aberto: ab };
+      const s = d.senhas.find(x => x.n === n);
+      if (!s) return false;
+      if (s.status !== 'aguardando') return { semGravar: true, jaChamado: s };
+      marcarChamado(d, s, ses);
       return s;
     }),
     chamar: n => mutar(d => {
@@ -904,6 +1060,18 @@ td.r, th.r { text-align: right; }
       const s = d.senhas.find(x => x.n === n);
       if (!s) return false;
       s.status = 'ausente';
+      s.fim = Date.now();
+    }),
+    entrar: (vacinadora, guiche, assumir) => mutar(d => {
+      const p = d.postos[guiche];
+      if (p && p.aparelho !== APARELHO && p.vacinadora !== vacinadora && !assumir) return { semGravar: true, ocupado: p };
+      Object.keys(d.postos).forEach(k => { if (d.postos[k].aparelho === APARELHO) delete d.postos[k]; });
+      d.postos[guiche] = { vacinadora, desde: Date.now(), aparelho: APARELHO };
+      return true;
+    }),
+    sair: guiche => mutar(d => {
+      if (!d.postos[guiche] || d.postos[guiche].aparelho !== APARELHO) return { semGravar: true };
+      delete d.postos[guiche];
     }),
     finalizar: n => mutar(d => {
       const s = d.senhas.find(x => x.n === n);
@@ -921,6 +1089,7 @@ td.r, th.r { text-align: right; }
       const s = d.senhas.find(x => x.n === n);
       if (!s) return false;
       s.status = 'chamado';
+      s.fim = null;
     }),
     remover: n => mutar(d => {
       const i = d.senhas.findIndex(x => x.n === n);
@@ -1156,7 +1325,6 @@ td.r, th.r { text-align: right; }
     const fila = ss.filter(s => s.status === 'aguardando').sort((a, b) => a.chegada - b.chegada);
     const cham = ss.filter(s => s.status !== 'aguardando').sort((a, b) => b.chamada - a.chamada);
     const a = dados.atual;
-    const sAtual = a ? ss.find(s => s.n === a.n) : null;
     const off = !conectado;
 
     $('#cont-fila').textContent = fila.length ? `${fila.length} ${fila.length === 1 ? 'pessoa' : 'pessoas'}` : '';
@@ -1180,21 +1348,29 @@ td.r, th.r { text-align: right; }
         : s.status === 'atendido' ? `<button class="btn sm fant" type="button" data-a="reabrir" data-n="${s.n}">Reabrir</button>`
         : `<button class="btn sm" type="button" data-a="finalizar" data-n="${s.n}">Finalizar</button>${naTela ? '' : `<button class="btn sm fant" type="button" data-a="chamar" data-n="${s.n}">Chamar de novo</button>`}`;
       const atdTxt = s.status === 'atendido' && s.fim ? ` · atendimento ${fmtDur(s.fim - s.chamada)}` : s.status === 'chamado' ? ` · em atendimento há ${fmtDur(agora - s.chamada)}` : '';
+      const quem = s.guiche ? ` · Guichê ${esc(s.guiche)}${s.vacinadora ? ' · ' + esc(s.vacinadora) : ''}` : '';
       return `<li class="item"><span class="sen">${pad3(s.n)}</span>
-        <span class="info"><b>${esc(s.nome)}</b><small>Chegou ${fmtHora(s.chegada)} · esperou ${fmtDur(s.chamada - s.chegada)}${atdTxt}</small></span>
+        <span class="info"><b>${esc(s.nome)}</b><small>Chegou ${fmtHora(s.chegada)} · esperou ${fmtDur(s.chamada - s.chegada)}${atdTxt}${quem}</small></span>
         ${pill}<span class="mini">${bt}</span></li>`;
     }).join('') : (off ? '' : `<li class="vazio">Ninguém foi chamado ainda hoje.</li>`);
 
     const prox = fila[0];
-    $('#b-proximo').disabled = off || !prox;
-    $('#prox-info').textContent = prox ? `Senha ${pad3(prox.n)} · ${prox.nome}` : 'Fila vazia';
-
-    $('#atual-box').innerHTML = a
-      ? `<span class="sen">${pad3(a.n)}</span><p><b>${esc(a.nome)}</b><small>Chamada às ${fmtHora(a.em)}${sAtual && sAtual.chamadas > 1 ? ` · chamada ${sAtual.chamadas} vezes` : ''}${sAtual && sAtual.status === 'ausente' ? ' · marcada como não compareceu' : ''}${sAtual && sAtual.status === 'atendido' && sAtual.fim ? ` · atendimento finalizado (${fmtDur(sAtual.fim - sAtual.chamada)})` : ''}${sAtual && sAtual.status === 'chamado' ? ` · em atendimento há ${fmtDur(agora - sAtual.chamada)}` : ''}</small></p>`
-      : `<p class="vazio">Nenhuma pessoa chamada hoje.</p>`;
-    $('#b-rechamar').disabled = off || !a || !sAtual;
-    $('#b-ausente').disabled = off || !sAtual || sAtual.status !== 'chamado';
-    $('#b-finalizar').disabled = off || !sAtual || sAtual.status !== 'chamado';
+    const ses = sessaoValida();
+    const meu = ses ? abertoDe(ss, ses.guiche) : null;
+    $('#b-proximo').disabled = off || !prox || !!meu;
+    $('#prox-info').textContent = meu ? `Finalize a senha ${pad3(meu.n)} antes` : prox ? `Senha ${pad3(prox.n)} · ${prox.nome}` : 'Fila vazia';
+    $('#f-turno-rec').hidden = !!ses;
+    $('#b-turno-rec').disabled = off || ocupado;
+    $('#b-sair-rec').disabled = ocupado;
+    $('#sessao-rec').hidden = !ses;
+    if (ses) $('#sessao-rec-txt').innerHTML = `Atendendo como <b>${esc(ses.vacinadora)}</b> · Guichê <b>${esc(ses.guiche)}</b>`;
+    $('#atual-box').innerHTML = meu
+      ? `<span class="sen">${pad3(meu.n)}</span><p><b>${esc(meu.nome)}</b><small>Chamada às ${fmtHora(meu.chamada)}${meu.chamadas > 1 ? ` · chamada ${meu.chamadas} vezes` : ''} · em atendimento há ${fmtDur(agora - meu.chamada)}</small></p>`
+      : `<p class="vazio">${ses ? `Nenhum atendimento aberto no guichê ${esc(ses.guiche)}.` : 'Entre com seu nome e guichê para chamar por aqui.'}</p>`;
+    $('#b-rechamar').disabled = off || !meu;
+    $('#b-ausente').disabled = off || !meu;
+    $('#b-finalizar').disabled = off || !meu;
+    renderPostos(ss, agora);
     $('#b-cad').disabled = off;
 
     const e = estat(ss);
@@ -1289,30 +1465,92 @@ td.r, th.r { text-align: right; }
     }
     inp.focus();
   });
-  $('#b-proximo').addEventListener('click', async () => {
-    const s = await acao(() => ops.proximo(), $('#op-msg'));
-    if (s && s.n) setMsg($('#op-msg'), `Senha ${pad3(s.n)} chamada no painel.`, 'ok');
-    else if (s === false) setMsg($('#op-msg'), 'A fila está vazia.', '');
+  /* ---------- turno e guichê (recepção e vacinadora) ---------- */
+  function limparGuiche(g) { return String(g || '').trim().replace(/^guich[eê]\s*/i, '').replace(/\s+/g, ' ').toUpperCase(); }
+  async function entrarTurno(nomeRaw, guicheRaw, msg) {
+    const nome = nomeBonito(nomeRaw || ''), guiche = limparGuiche(guicheRaw);
+    if (nome.length < 2) { setMsg(msg, 'Digite seu nome.', 'erro'); return false; }
+    if (!guiche) { setMsg(msg, 'Informe o número do guichê.', 'erro'); return false; }
+    const ses = sessaoValida();
+    if (ses && abertoDe(dados.senhas, ses.guiche) && ses.guiche !== guiche) { setMsg(msg, 'Finalize o atendimento aberto antes de trocar de guichê.', 'erro'); return false; }
+    let r = await acao(() => ops.entrar(nome, guiche, false), msg);
+    if (r && r.ocupado) {
+      const p = r.ocupado;
+      if (!confirm(`O guichê ${guiche} está com ${p.vacinadora} desde ${fmtHora(p.desde)}.\n\nAssumir este guichê mesmo assim?`)) { setMsg(msg, 'Escolha outro guichê.', ''); return false; }
+      r = await acao(() => ops.entrar(nome, guiche, true), msg);
+    }
+    if (r !== true) return false;
+    salvarSessao({ vacinadora: nome, guiche, dia: diaStr(), desde: Date.now() });
+    setMsg(msg, '', '');
+    renderRecepcao(); renderVac();
+    return true;
+  }
+  async function sairTurno(msg) {
+    const ses = sessaoValida(); if (!ses) return true;
+    const ab = abertoDe(dados.senhas, ses.guiche);
+    if (ab) { setMsg(msg, `Finalize a senha ${pad3(ab.n)} (ou marque não compareceu) antes de sair.`, 'erro'); return false; }
+    if (conectado) await acao(() => ops.sair(ses.guiche), msg);
+    salvarSessao(null);
+    renderRecepcao(); renderVac();
+    return true;
+  }
+  function exigirSessao(msg, foco) {
+    const ses = sessaoValida();
+    if (!ses) { setMsg(msg, 'Informe seu nome e o guichê para chamar.', 'erro'); if (foco) $(foco).focus(); }
+    return ses;
+  }
+  async function chamarProximo(msg) {
+    const ses = exigirSessao(msg, vista === 'recepcao' ? '#tr-nome' : '#t-nome'); if (!ses) return;
+    const s = await acao(() => ops.proximo(ses), msg);
+    if (s && s.aberto) setMsg(msg, `Finalize a senha ${pad3(s.aberto.n)} antes de chamar outra pessoa.`, 'erro');
+    else if (s && s.n) setMsg(msg, `Senha ${pad3(s.n)} chamada no painel · Guichê ${ses.guiche}.`, 'ok');
+    else if (s === false) setMsg(msg, 'A fila está vazia.', '');
+  }
+  function renderPostos(ss, agora) {
+    const ps = Object.entries(dados.postos || {}).sort((x, y) => x[0].localeCompare(y[0], 'pt-BR', { numeric: true }));
+    $('#cont-postos').textContent = ps.length ? String(ps.length) : '';
+    $('#postos').innerHTML = ps.length ? ps.map(([g, p]) => {
+      const ab = abertoDe(ss, g);
+      return `<li><span class="g">Guichê ${esc(g)}</span><span><b>${esc(p.vacinadora)}</b><small>Desde ${fmtHora(p.desde)}</small></span>${ab ? `<span class="pill ok">${pad3(ab.n)} · há ${fmtDur(agora - ab.chamada)}</span>` : '<span class="pill atd">Disponível</span>'}</li>`;
+    }).join('') : '<li class="vazio" style="display:block">Nenhum guichê aberto hoje.</li>';
+  }
+
+  $('#f-turno-rec').addEventListener('submit', ev => { ev.preventDefault(); entrarTurno($('#tr-nome').value, $('#tr-guiche').value, $('#op-msg')); });
+  $('#b-sair-rec').addEventListener('click', async () => {
+    const ses = sessaoValida();
+    if (await sairTurno($('#op-msg')) && ses) { $('#tr-nome').value = ses.vacinadora; $('#tr-guiche').value = ''; $('#tr-guiche').focus(); }
   });
+  const meuAberto = () => { const ses = sessaoValida(); return ses ? abertoDe(dados.senhas, ses.guiche) : null; };
+  $('#b-proximo').addEventListener('click', () => chamarProximo($('#op-msg')));
   $('#b-rechamar').addEventListener('click', async () => {
-    const a = dados.atual; if (!a) return;
-    const s = await acao(() => ops.chamar(a.n), $('#op-msg'));
-    if (s) setMsg($('#op-msg'), `Senha ${pad3(a.n)} chamada de novo.`, 'ok');
+    const m = meuAberto(); if (!m) return;
+    const s = await acao(() => ops.chamar(m.n), $('#op-msg'));
+    if (s) setMsg($('#op-msg'), `Senha ${pad3(m.n)} chamada de novo.`, 'ok');
   });
   $('#b-finalizar').addEventListener('click', async () => {
-    const a = dados.atual; if (!a) return;
-    const r = await acao(() => ops.finalizar(a.n), $('#op-msg'));
-    if (r) setMsg($('#op-msg'), `Atendimento da senha ${pad3(a.n)} finalizado.`, 'ok');
+    const m = meuAberto(); if (!m) return;
+    const r = await acao(() => ops.finalizar(m.n), $('#op-msg'));
+    if (r) setMsg($('#op-msg'), `Atendimento da senha ${pad3(m.n)} finalizado.`, 'ok');
   });
   $('#b-ausente').addEventListener('click', async () => {
-    const a = dados.atual; if (!a) return;
-    const r = await acao(() => ops.ausente(a.n), $('#op-msg'));
-    if (r) setMsg($('#op-msg'), `Senha ${pad3(a.n)} marcada como não compareceu.`, '');
+    const m = meuAberto(); if (!m) return;
+    const r = await acao(() => ops.ausente(m.n), $('#op-msg'));
+    if (r) setMsg($('#op-msg'), `Senha ${pad3(m.n)} marcada como não compareceu.`, '');
   });
   function aoClicarLista(ev) {
     const b = ev.target.closest('button[data-a]'); if (!b) return;
     const n = Number(b.dataset.n), op = b.dataset.a, msg = $('#op-msg');
-    if (op === 'chamar') acao(() => ops.chamar(n), msg).then(s => s && setMsg(msg, `Senha ${pad3(n)} chamada no painel.`, 'ok'));
+    if (op === 'chamar') {
+      const alvo = dados.senhas.find(x => x.n === n);
+      if (alvo && alvo.status === 'aguardando') {
+        const ses = exigirSessao(msg, '#tr-nome'); if (!ses) return;
+        acao(() => ops.chamarPessoa(n, ses), msg).then(s => {
+          if (s && s.aberto) setMsg(msg, `Finalize a senha ${pad3(s.aberto.n)} antes de chamar outra pessoa.`, 'erro');
+          else if (s && s.jaChamado) setMsg(msg, `A senha ${pad3(n)} já foi chamada por outro guichê.`, '');
+          else if (s && s.n) setMsg(msg, `Senha ${pad3(n)} chamada no painel · Guichê ${ses.guiche}.`, 'ok');
+        });
+      } else acao(() => ops.chamar(n), msg).then(s => s && setMsg(msg, `Senha ${pad3(n)} chamada de novo.`, 'ok'));
+    }
     if (op === 'desfazer') acao(() => ops.desfazerAusente(n), msg);
     if (op === 'finalizar') acao(() => ops.finalizar(n), msg).then(r => r && setMsg(msg, `Atendimento da senha ${pad3(n)} finalizado.`, 'ok'));
     if (op === 'reabrir') acao(() => ops.reabrir(n), msg);
@@ -1325,6 +1563,113 @@ td.r, th.r { text-align: right; }
   $('#fila').addEventListener('click', aoClicarLista);
   $('#chamados').addEventListener('click', aoClicarLista);
 
+  /* ---------- vacinadora (celular) ---------- */
+  let vacTrocando = false;
+  function renderVac() {
+    if (vista !== 'vacinadora') return;
+    const ses = sessaoValida();
+    const ss = dados.senhas, agora = Date.now();
+    // guichê assumido por outro aparelho
+    let aviso = '';
+    if (ses && conectado && dadosConfirmados) {
+      const p = dados.postos[ses.guiche];
+      if (p && p.aparelho !== APARELHO && !abertoDe(ss, ses.guiche)) {
+        aviso = `O guichê ${ses.guiche} foi assumido por ${p.vacinadora}. Entre de novo informando seu guichê.`;
+        const nomeAnt = ses.vacinadora;
+        salvarSessao(null);
+        $('#t-nome').value = nomeAnt;
+      }
+    }
+    const s2 = sessaoValida();
+    const entrando = !s2 || vacTrocando;
+    $('#vac-entrar').hidden = !entrando;
+    $('#vac-painel').hidden = entrando;
+    $('#vac-entrar-tit').textContent = vacTrocando ? 'Trocar guichê' : 'Iniciar turno';
+    $('#b-turno').textContent = vacTrocando ? 'Confirmar guichê' : 'Começar atendimento';
+    $('#b-turno-cancelar').hidden = !vacTrocando;
+    $('#b-turno-cancelar').disabled = ocupado;
+    if (aviso) setMsg($('#turno-msg'), aviso, 'erro');
+    $('#b-turno').disabled = !conectado || ocupado;
+    if (entrando) return;
+
+    $('#vac-g').textContent = 'Guichê ' + s2.guiche;
+    $('#vac-quem').textContent = s2.vacinadora;
+    const fila = ss.filter(x => x.status === 'aguardando').sort((a, b) => a.chegada - b.chegada);
+    const meu = abertoDe(ss, s2.guiche);
+    $('#vac-disp').hidden = !!meu;
+    $('#vac-atend').hidden = !meu;
+    $('#vac-aviso').hidden = conectado;
+    $('#vac-aviso').textContent = conectado ? '' : 'Sem conexão com o GitHub.';
+    const txtFila = `${fila.length} ${fila.length === 1 ? 'pessoa aguardando' : 'pessoas aguardando'}`;
+    if (meu) {
+      $('#vac-sen').textContent = pad3(meu.n);
+      $('#vac-nome').textContent = meu.nome;
+      $('#vac-info').textContent = `Chegou às ${fmtHora(meu.chegada)} · esperou ${fmtDur(meu.chamada - meu.chegada)} · em atendimento há ${fmtDur(agora - meu.chamada)}${meu.chamadas > 1 ? ` · chamada ${meu.chamadas} vezes` : ''}`;
+      $('#vac-fila-txt').textContent = txtFila + ' na fila geral.';
+      ['#vac-finalizar', '#vac-rechamar', '#vac-ausente'].forEach(q => $(q).disabled = !conectado || ocupado);
+    } else {
+      $('#vac-n').textContent = fila.length;
+      $('#vac-n-txt').textContent = fila.length === 1 ? 'pessoa aguardando' : 'pessoas aguardando';
+      const prox = fila[0];
+      $('#vac-proximo').disabled = !conectado || ocupado || !prox;
+      $('#vac-prox-info').textContent = prox ? `Senha ${pad3(prox.n)} · ${prox.nome}` : 'Fila vazia';
+      $('#vac-fila').innerHTML = fila.length ? fila.slice(0, 30).map(x => {
+        const w = agora - x.chegada;
+        const cls = w >= 40 * 60000 ? 'crit' : w >= 20 * 60000 ? 'warn' : '';
+        return `<li class="item"><span class="sen">${pad3(x.n)}</span><span class="info"><b>${esc(x.nome)}</b><small>Chegou às ${fmtHora(x.chegada)}</small></span><span class="espera ${cls}">${fmtDur(w)}</span></li>`;
+      }).join('') : '<li class="vazio">Ninguém aguardando no momento.</li>';
+    }
+    ['#b-trocar-g', '#b-encerrar'].forEach(q => $(q).disabled = ocupado);
+  }
+  $('#f-turno').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const ok = await entrarTurno($('#t-nome').value, $('#t-guiche').value, $('#turno-msg'));
+    if (ok) { vacTrocando = false; setMsg($('#vac-msg'), `Turno iniciado no guichê ${sessao.guiche}.`, 'ok'); renderVac(); }
+  });
+  $('#b-turno-cancelar').addEventListener('click', () => { vacTrocando = false; setMsg($('#turno-msg'), '', ''); renderVac(); });
+  $('#b-trocar-g').addEventListener('click', () => {
+    if (meuAberto()) { setMsg($('#vac-msg'), 'Finalize o atendimento antes de trocar de guichê.', 'erro'); return; }
+    vacTrocando = true;
+    $('#t-nome').value = sessao ? sessao.vacinadora : '';
+    $('#t-guiche').value = '';
+    renderVac();
+    $('#t-guiche').focus();
+  });
+  $('#b-encerrar').addEventListener('click', async () => {
+    const b = $('#b-encerrar');
+    if (!b.dataset.conf) {
+      b.dataset.conf = '1'; b.textContent = 'Confirmar saída'; b.classList.add('conf');
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = 'Encerrar turno'; b.classList.remove('conf'); } }, 4000);
+      return;
+    }
+    delete b.dataset.conf; b.textContent = 'Encerrar turno'; b.classList.remove('conf');
+    const nomeAnt = sessao && sessao.vacinadora;
+    if (await sairTurno($('#vac-msg'))) { $('#t-nome').value = nomeAnt || ''; $('#t-guiche').value = ''; setMsg($('#turno-msg'), 'Turno encerrado.', ''); }
+  });
+  $('#vac-proximo').addEventListener('click', () => chamarProximo($('#vac-msg')));
+  $('#vac-finalizar').addEventListener('click', async () => {
+    const m = meuAberto(); if (!m) return;
+    const r = await acao(() => ops.finalizar(m.n), $('#vac-msg'));
+    if (r) setMsg($('#vac-msg'), `Atendimento da senha ${pad3(m.n)} finalizado.`, 'ok');
+  });
+  $('#vac-rechamar').addEventListener('click', async () => {
+    const m = meuAberto(); if (!m) return;
+    const r = await acao(() => ops.chamar(m.n), $('#vac-msg'));
+    if (r) setMsg($('#vac-msg'), `Senha ${pad3(m.n)} chamada de novo no painel.`, 'ok');
+  });
+  $('#vac-ausente').addEventListener('click', async () => {
+    const m = meuAberto(); if (!m) return;
+    const b = $('#vac-ausente');
+    if (!b.dataset.conf) {
+      b.dataset.conf = '1'; b.textContent = 'Confirmar ausência'; b.classList.add('conf');
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = 'Não compareceu'; b.classList.remove('conf'); } }, 4000);
+      return;
+    }
+    delete b.dataset.conf; b.textContent = 'Não compareceu'; b.classList.remove('conf');
+    const r = await acao(() => ops.ausente(m.n), $('#vac-msg'));
+    if (r) setMsg($('#vac-msg'), `Senha ${pad3(m.n)} marcada como não compareceu.`, '');
+  });
+
   /* ---------- painel TV ---------- */
   let tvPrimed = false, tvSeq = 0, somAtivo = false, actx = null, vozPt = null, filaSom = Promise.resolve();
 
@@ -1333,9 +1678,11 @@ td.r, th.r { text-align: right; }
     const a = dados.atual;
     $('#tv-num').textContent = a ? pad3(a.n) : '---';
     $('#tv-nome').textContent = a ? a.nome : 'Aguardando a primeira chamada';
+    $('#tv-guiche').hidden = !(a && a.guiche);
+    $('#tv-guiche').textContent = a && a.guiche ? 'Guichê ' + a.guiche : '';
     const hist = dados.senhas.filter(s => s.chamada && (!a || s.n !== a.n)).sort((x, y) => y.chamada - x.chamada).slice(0, 3);
     $('#tv-hist').innerHTML = hist.length
-      ? hist.map(s => `<li><span class="h-num">${pad3(s.n)}</span><span class="h-nome">${esc(s.nome)}</span><span class="h-hora">${fmtHora(s.chamada)}</span></li>`).join('')
+      ? hist.map(s => `<li><span class="h-num">${pad3(s.n)}</span><span class="h-nome">${esc(s.nome)}</span>${s.guiche ? `<span class="h-g">Guichê ${esc(s.guiche)}</span>` : `<span class="h-hora">${fmtHora(s.chamada)}</span>`}</li>`).join('')
       : '<li class="h-vazio">Nenhuma outra chamada hoje</li>';
     const ag = dados.senhas.filter(s => s.status === 'aguardando').length;
     $('#tv-fila').innerHTML = `<b>${ag}</b> ${ag === 1 ? 'pessoa aguardando' : 'pessoas aguardando'}`;
@@ -1359,6 +1706,8 @@ td.r, th.r { text-align: right; }
     $('#ov-num').textContent = pad3(a.n);
     $('#ov-nome').textContent = a.nome;
     $('#ov-frase').textContent = cfg.frase;
+    $('#ov-guiche').hidden = !a.guiche;
+    $('#ov-guiche').textContent = a.guiche ? 'Guichê ' + a.guiche : '';
     const ov = $('#tv-chamada');
     ov.hidden = false; ov.classList.remove('entra'); void ov.offsetWidth; ov.classList.add('entra');
     const v = $('#tv-midia video');
@@ -1420,7 +1769,7 @@ td.r, th.r { text-align: right; }
       await chime();
       for (let i = 0; i < vezes; i++) {
         if (i) await sleep(700);
-        await falar(`Senha ${a.n}. ${a.nome}.`);
+        await falar(`Senha ${a.n}. ${a.nome}.${a.guiche ? ` Guichê ${a.guiche}.` : ''}`);
       }
     }).catch(() => {});
     return filaSom;
@@ -1550,6 +1899,22 @@ td.r, th.r { text-align: right; }
   }
   document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => periodo(Number(b.dataset.p))));
   $('#r-de').addEventListener('change', gerarRelatorio);
+  $('#r-vac').addEventListener('change', () => relDados && desenharRel());
+  $('#r-gui').addEventListener('change', () => relDados && desenharRel());
+  function filtrarRel() {
+    const fv = $('#r-vac').value, fg = $('#r-gui').value;
+    return relDados.dias.flatMap(d => d.senhas.map(s => ({ ...s, dia: d.dia })))
+      .filter(s => (!fv || (s.vacinadora || '') === fv) && (!fg || (s.guiche || '') === fg));
+  }
+  function opcoesRel(todas) {
+    const preencher = (sel, vals, rot) => {
+      const atual = sel.value;
+      sel.innerHTML = `<option value="">${rot}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (vals.includes(atual)) sel.value = atual;
+    };
+    preencher($('#r-vac'), [...new Set(todas.map(s => s.vacinadora).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')), 'Todas');
+    preencher($('#r-gui'), [...new Set(todas.map(s => s.guiche).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), 'Todos');
+  }
   $('#r-ate').addEventListener('change', gerarRelatorio);
 
   async function gerarRelatorio() {
@@ -1572,8 +1937,9 @@ td.r, th.r { text-align: right; }
   }
 
   function desenharRel() {
-    const { dias } = relDados;
-    const todas = dias.flatMap(d => d.senhas.map(s => ({ ...s, dia: d.dia })));
+    opcoesRel(relDados.dias.flatMap(d => d.senhas));
+    const todas = filtrarRel();
+    const dias = [...new Set(todas.map(s => s.dia))].sort().map(d => ({ dia: d, senhas: todas.filter(s => s.dia === d) }));
     const e = estat(todas);
     $('#b-exportar').disabled = !todas.length;
     const pct = e.total ? Math.round(e.ausentes / e.total * 100) : 0;
@@ -1603,6 +1969,12 @@ td.r, th.r { text-align: right; }
         <div class="eixo">${cols.map(c => `<div><b>${String(c.h).padStart(2, '0')}h</b>${c.n} pess.</div>`).join('')}</div>`;
     }
 
+    const vacs = new Map();
+    todas.filter(s => s.status !== 'aguardando').forEach(s => { const k = s.vacinadora || ''; if (!vacs.has(k)) vacs.set(k, []); vacs.get(k).push(s); });
+    $('#r-vacs').innerHTML = vacs.size ? `<table><thead><tr><th>Vacinadora</th><th>Guichês</th><th class="r">Chamados</th><th class="r">Finalizados</th><th class="r">Não compareceram</th><th class="r">Espera média</th><th class="r">Atendimento médio</th></tr></thead><tbody>
+      ${[...vacs.entries()].sort((x, y) => y[1].length - x[1].length).map(([v, l]) => { const x = estat(l); const gs = [...new Set(l.map(s => s.guiche).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })); return `<tr><td class="nome">${v ? esc(v) : '<span class="nota">Sem registro (antes dos guichês)</span>'}</td><td>${gs.map(esc).join(', ') || '—'}</td><td class="r">${l.length}</td><td class="r">${x.atendidos}</td><td class="r">${x.ausentes}</td><td class="r">${fmtDur(x.media)}</td><td class="r">${fmtDur(x.tma)}</td></tr>`; }).join('')}
+      </tbody></table>` : '<p class="nota">Nenhum atendimento no período.</p>';
+
     $('#r-dias').innerHTML = dias.length ? `<table><thead><tr><th>Data</th><th class="r">Chegadas</th><th class="r">Chamados</th><th class="r">Não compareceram</th><th class="r">Espera média</th><th class="r">Maior espera</th><th class="r">Atendimento médio</th></tr></thead><tbody>
       ${[...dias].reverse().map(d => { const x = estat(d.senhas); return `<tr><td>${fmtData(d.dia)}</td><td class="r">${x.total}</td><td class="r">${x.chamados}</td><td class="r">${x.ausentes}</td><td class="r">${fmtDur(x.media)}</td><td class="r">${fmtDur(x.max)}</td><td class="r">${fmtDur(x.tma)}</td></tr>`; }).join('')}
       </tbody></table>` : '<p class="nota">Nenhum registro no período.</p>';
@@ -1610,20 +1982,21 @@ td.r, th.r { text-align: right; }
     const det = [...todas].sort((x, y) => y.chegada - x.chegada);
     const LIM = 500;
     const sit = s => s.status === 'ausente' ? 'Não compareceu' : s.status === 'atendido' ? 'Atendido' : s.status === 'chamado' ? 'Em atendimento' : 'Aguardando';
-    $('#r-det').innerHTML = det.length ? `<table><thead><tr><th>Data</th><th>Senha</th><th>Nome</th><th>Chegada</th><th>Chamada</th><th>Fim</th><th class="r">Espera</th><th class="r">Atendimento</th><th>Situação</th></tr></thead><tbody>
-      ${det.slice(0, LIM).map(s => `<tr><td>${fmtData(s.dia)}</td><td>${pad3(s.n)}</td><td class="nome">${esc(s.nome)}</td><td>${fmtHora(s.chegada)}</td><td>${fmtHora(s.chamada)}</td><td>${fmtHora(s.fim)}</td><td class="r">${s.chamada ? fmtDur(s.chamada - s.chegada) : '—'}</td><td class="r">${s.fim && s.chamada ? fmtDur(s.fim - s.chamada) : '—'}</td><td>${sit(s)}</td></tr>`).join('')}
+    $('#r-det').innerHTML = det.length ? `<table><thead><tr><th>Data</th><th>Senha</th><th>Nome</th><th>Chegada</th><th>Chamada</th><th>Fim</th><th class="r">Espera</th><th class="r">Atendimento</th><th>Guichê</th><th>Vacinadora</th><th>Situação</th></tr></thead><tbody>
+      ${det.slice(0, LIM).map(s => `<tr><td>${fmtData(s.dia)}</td><td>${pad3(s.n)}</td><td class="nome">${esc(s.nome)}</td><td>${fmtHora(s.chegada)}</td><td>${fmtHora(s.chamada)}</td><td>${fmtHora(s.fim)}</td><td class="r">${s.chamada ? fmtDur(s.chamada - s.chegada) : '—'}</td><td class="r">${s.status === 'atendido' && s.fim && s.chamada ? fmtDur(s.fim - s.chamada) : '—'}</td><td>${s.guiche ? `<span class="det-g">${esc(s.guiche)}</span>` : '—'}</td><td>${esc(s.vacinadora || '—')}</td><td>${sit(s)}</td></tr>`).join('')}
       </tbody></table>${det.length > LIM ? `<p class="nota">Mostrando ${LIM} de ${det.length} registros. Exporte a planilha para ver todos.</p>` : ''}` : '<p class="nota">Nenhum registro no período.</p>';
   }
 
   $('#b-exportar').addEventListener('click', () => {
     if (!relDados) return;
-    const linhas = [['Data', 'Senha', 'Nome', 'Chegada', 'Chamada', 'Fim do atendimento', 'Espera (min)', 'Atendimento (min)', 'Situação']];
-    relDados.dias.forEach(d => [...d.senhas].sort((a, b) => a.chegada - b.chegada).forEach(s => linhas.push([
-      fmtData(d.dia), pad3(s.n), s.nome, fmtHora(s.chegada), s.chamada ? fmtHora(s.chamada) : '', s.fim ? fmtHora(s.fim) : '',
+    const linhas = [['Data', 'Senha', 'Nome', 'Chegada', 'Chamada', 'Fim do atendimento', 'Espera (min)', 'Atendimento (min)', 'Guichê', 'Vacinadora', 'Situação']];
+    filtrarRel().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.chegada - b.chegada).forEach(s => linhas.push([
+      fmtData(s.dia), pad3(s.n), s.nome, fmtHora(s.chegada), s.chamada ? fmtHora(s.chamada) : '', s.fim ? fmtHora(s.fim) : '',
       s.chamada ? ((s.chamada - s.chegada) / 60000).toFixed(1).replace('.', ',') : '',
-      s.fim && s.chamada ? ((s.fim - s.chamada) / 60000).toFixed(1).replace('.', ',') : '',
+      s.status === 'atendido' && s.fim && s.chamada ? ((s.fim - s.chamada) / 60000).toFixed(1).replace('.', ',') : '',
+      s.guiche || '', s.vacinadora || '',
       s.status === 'ausente' ? 'Não compareceu' : s.status === 'atendido' ? 'Atendido' : s.status === 'chamado' ? 'Em atendimento' : 'Aguardando',
-    ])));
+    ]));
     const csv = '﻿' + linhas.map(l => l.map(c => { const s = String(c); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -1642,8 +2015,8 @@ td.r, th.r { text-align: right; }
   }
 
   /* ---------- navegação ---------- */
-  const VISTAS = ['recepcao', 'painel', 'relatorio', 'configurar'];
-  function aoMudar() { renderRecepcao(); renderPainel(); }
+  const VISTAS = ['recepcao', 'vacinadora', 'painel', 'relatorio', 'configurar'];
+  function aoMudar() { renderRecepcao(); renderVac(); renderPainel(); }
   function rota() {
     const h = location.hash.slice(1);
     mostrar(VISTAS.includes(h) ? h : 'recepcao');
@@ -1658,6 +2031,7 @@ td.r, th.r { text-align: right; }
     renderConexao();
     if (antes === 'painel' && v !== 'painel') { pararMidia(); $('#tv-chamada').hidden = true; }
     if (v === 'recepcao') { renderRecepcao(); setTimeout(() => $('#nome').focus(), 0); }
+    if (v === 'vacinadora') { vacTrocando = false; renderVac(); }
     if (v === 'painel') {
       tvPrimed = false; relogio(); renderPainel();
       $('#tv-ativar').hidden = somAtivo && conectado;
@@ -1678,6 +2052,8 @@ td.r, th.r { text-align: right; }
   rota();
   setInterval(relogio, 1000);
   setInterval(() => { if (vista === 'recepcao' && !ocupado) renderRecepcao(); }, 15000);
+  setInterval(() => { if (vista === 'vacinadora' && !ocupado) renderVac(); }, 5000);
+  if (sessao) { $('#t-nome').value = sessao.vacinadora || ''; }
 
   (async () => {
     const c = lerCred();
